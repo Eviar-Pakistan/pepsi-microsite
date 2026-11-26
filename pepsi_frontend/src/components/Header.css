@@ -118,43 +118,22 @@
 @media (min-width: 1024px) {
   .header {
     justify-content: flex-start;
-    gap: 2.75rem;
-    padding: 1.6rem 3.5rem 1rem;
+    gap: calc(44px * var(--s, 1));
+    padding: calc(25.6px * var(--s, 1)) calc(56px * var(--s, 1)) calc(16px * var(--s, 1));
   }
 
   .header__logo {
-    width: 3.6rem;
-    height: 3.6rem;
+    width: calc(57.6px * var(--s, 1));
+    height: calc(57.6px * var(--s, 1));
   }
 
   .header__nav {
-    gap: 2rem;
+    gap: calc(32px * var(--s, 1));
   }
 
   .header__link {
-    font-size: 0.95rem;
+    font-size: calc(15.2px * var(--s, 1));
     letter-spacing: 0.06em;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1440px),
-  (min-width: 1024px) and (max-height: 900px) {
-  .header {
-    gap: 1.75rem;
-    padding: 1rem 2rem 0.5rem;
-  }
-
-  .header__logo {
-    width: 2.85rem;
-    height: 2.85rem;
-  }
-
-  .header__nav {
-    gap: 1.35rem;
-  }
-
-  .header__link {
-    font-size: 0.78rem;
   }
 }
 
