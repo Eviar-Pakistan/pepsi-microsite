@@ -58,6 +58,17 @@ body,
   2K / 4K: scale rem so the UI keeps the same relative size as 1920×1080.
   Uses the tighter axis so nothing overflows tall or ultrawide screens.
 */
+/*
+  Laptop and desktop share one 1920×1080 composition.
+  --s fits that frame inside the viewport; --shift centers it when height is the limit.
+*/
+@media (min-width: 1024px) {
+  :root {
+    --s: min(100vw / 1920px, 100dvh / 1080px);
+    --shift: calc((100vw - 1920px * var(--s)) / 2);
+  }
+}
+
 @media (min-width: 1921px) {
   html {
     font-size: calc(16px * min(100vw / 1920, 100vh / 1080));

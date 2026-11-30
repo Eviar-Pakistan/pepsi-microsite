@@ -102,8 +102,8 @@
 .home__stage {
   position: relative;
   z-index: 2;
-  flex: 1;
-  min-height: 22rem;
+  flex: 1 1 0;
+  min-height: 0;
   margin-top: 0.85rem;
   display: flex;
   align-items: flex-end;
@@ -116,9 +116,10 @@
 .home__artists-wrap {
   position: relative;
   z-index: 5;
-  width: min(108%, 28rem);
+  width: min(116%, 32rem);
   max-width: none;
-  margin-bottom: -1.75rem;
+  max-height: 62svh;
+  margin-bottom: 0.2rem;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -129,6 +130,7 @@
   z-index: 5;
   width: 100%;
   height: auto;
+  max-height: 62svh;
   object-fit: contain;
   object-position: bottom center;
   pointer-events: none;
@@ -266,16 +268,16 @@
   animation: float-y 3.8s ease-in-out infinite;
 }
 
-/* Mobile — 4 stickers at red-mark spots around YS heads/shoulders */
+/* Mobile — stickers scale with viewport (vmin = smaller of vw/vh) */
 .home__sticker--cassette {
-  width: 4.5rem;
+  width: clamp(3.25rem, 12vmin, 5.5rem);
   top: 2%;
   left: 3%;
   transform: rotate(11deg);
 }
 
 .home__sticker--music-a {
-  width: 3.8rem;
+  width: clamp(2.75rem, 10.2vmin, 4.75rem);
   top: 40%;
   left: 3%;
   transform: rotate(5deg);
@@ -283,7 +285,7 @@
 }
 
 .home__sticker--music-b {
-  width: 3.5rem;
+  width: clamp(2.5rem, 9.4vmin, 4.25rem);
   top: 24%;
   left: 37%;
   transform: rotate(328deg);
@@ -291,7 +293,7 @@
 }
 
 .home__sticker--music-2 {
-  width: 4.7rem;
+  width: clamp(3.4rem, 12.6vmin, 5.75rem);
   top: 4%;
   right: 8%;
   left: auto;
@@ -300,9 +302,9 @@
 }
 
 .home__sticker--headphones {
-  width: 4.85rem;
+  width: clamp(3.5rem, 13vmin, 5.75rem);
   top: 34%;
-  right: 4%;
+  right: 7%;
   left: auto;
   transform: rotate(294deg);
   animation-delay: 1s;
@@ -328,7 +330,7 @@
   }
 }
 
-@media (min-width: 390px) {
+@media (min-width: 395px) {
   .home__artists-wrap {
     width: min(112%, 30rem);
   }
@@ -338,28 +340,28 @@
   }
 
   .home__sticker--cassette {
-    width: 5.2rem;
+    width: clamp(3.75rem, 13.5vmin, 6rem);
     top: 1%;
     left: 4%;
     rotate:6deg;
   }
 
   .home__sticker--music-a {
-    width: 4.45rem;
+    width: clamp(3.2rem, 11.5vmin, 5.25rem);
     top: 37%;
     left: 2%;
     rotate:1deg;
   }
 
   .home__sticker--music-b {
-    width: 3.2rem;
+    width: clamp(2.4rem, 8.5vmin, 4rem);
     top: 24%;
     left: 39%;
     rotate: 358deg;
   }
 
   .home__sticker--music-2 {
-    width: 5rem;
+    width: clamp(3.6rem, 13vmin, 5.75rem);
     top: 3%;
     right: 5%;
     left: auto;
@@ -367,91 +369,214 @@
   }
 
   .home__sticker--headphones {
-    width: 5.25rem;
+    width: clamp(3.75rem, 13.5vmin, 6rem);
     top: 36%;
     right: 2%;
     rotate: 7deg;
   }
 }
 
-/* Narrow / short phones */
-@media (max-width: 390px) and (max-height: 700px) {
+/*
+  Mobile + browser chrome:
+  Responsively/full-screen emulators use the full device height.
+  Real Chrome/Safari leave less — scale top + artists by available height
+  so Pixel 7a, iPhone, SE, and similar phones all fit without clutching.
+*/
+@media (max-width: 767px) and (max-height: 900px) {
   .home__top {
-    margin-top: 1.25rem;
-    gap: 0.75rem;
-    padding: 0 1rem 0.35rem;
+    margin-top: 1.15rem;
+    gap: 0.8rem;
+  }
+
+  .home__stage {
+    margin-top: 0.55rem;
+  }
+
+  .home__artists-wrap,
+  .home__artists {
+    max-height: 58svh;
+  }
+
+  .home__sticker--music-b {
+    top: 18%;
+  }
+}
+
+/* Typical phones with address bar (Pixel 7a, iPhone 12/13/14, etc.) */
+@media (max-width: 767px) and (max-height: 820px) {
+  .home__top {
+    margin-top: 0.85rem;
+    gap: 0.65rem;
+    padding: 0 1.1rem;
   }
 
   .home__headline {
-    font-size: 1.35rem;
+    font-size: clamp(1.4rem, 6.4vw, 1.75rem);
+  }
+
+  .home__cta {
+    margin-top: 0.1rem;
+  }
+
+  .home__cta .cta-btn {
+    min-width: 12rem;
+    max-width: 14rem;
+    min-height: 2.85rem;
+    font-size: 0.85rem;
+  }
+
+  .home__stage {
+    margin-top: 0.35rem;
+  }
+
+  .home__artists-wrap {
+    width: min(114%, 30rem);
+    max-height: 54svh;
+    margin-bottom: 0;
+  }
+
+  .home__artists {
+    max-height: 54svh;
+  }
+
+  .home__sticker--cassette {
+    width: clamp(2.9rem, 11vmin, 4.75rem);
+    top: 1%;
+  }
+
+  .home__sticker--music-a {
+    width: clamp(2.5rem, 9.5vmin, 4.25rem);
+    top: 34%;
+  }
+
+  .home__sticker--music-b {
+    width: clamp(2.15rem, 8vmin, 3.6rem);
+    top: 14%;
+  }
+
+  .home__sticker--music-2 {
+    width: clamp(3rem, 11.5vmin, 5rem);
+    top: 2%;
+  }
+
+  .home__sticker--headphones {
+    width: clamp(3rem, 11.5vmin, 5rem);
+    top: 30%;
+  }
+}
+
+/* Shorter phones / larger browser chrome */
+@media (max-width: 767px) and (max-height: 740px) {
+  .home__top {
+    margin-top: 0.65rem;
+    gap: 0.55rem;
+    padding: 0 1rem;
+  }
+
+  .home__headline {
+    font-size: clamp(1.28rem, 5.8vw, 1.55rem);
   }
 
   .home__cta .cta-btn {
     min-width: 11.5rem;
     max-width: 13rem;
-    min-height: 2.7rem;
+    min-height: 2.65rem;
     font-size: 0.8rem;
   }
 
-  .home__stage {
-    min-height: 0;
-    flex: 1 1 0;
-  }
-
   .home__artists-wrap {
-    width: min(105%, 22rem);
-    margin-bottom: -1.5rem;
+    width: min(112%, 28rem);
+    max-height: 50svh;
+    margin-bottom: -0.35rem;
   }
 
   .home__artists {
-    width: 100%;
+    max-height: 50svh;
   }
 
   .home__sticker--cassette {
-    width: 3.85rem;
-    top: 2%;
-    left: 8%;
+    width: clamp(2.6rem, 10vmin, 4.25rem);
   }
 
   .home__sticker--music-a {
-    width: 3.59rem;
-    top: 36%;
-    left: 5%;
-    transform: rotate(1deg);
-    animation-delay: 0.35s;
+    width: clamp(2.3rem, 8.8vmin, 3.85rem);
+    top: 32%;
   }
 
   .home__sticker--music-b {
-    width: 3.0rem;
-    top: 7%;
-    left: 38%;
-    transform: rotate(324deg);
-    animation-delay: 0.7s;
+    width: clamp(2rem, 7.5vmin, 3.25rem);
+    top: 12%;
   }
 
   .home__sticker--music-2 {
-    width: 4.5rem;
-    top: 3%;
-    right: 6%;
-    left: auto;
-    transform: rotate(353deg);
-    animation-delay: 0.9s;
+    width: clamp(2.75rem, 10.5vmin, 4.5rem);
   }
 
   .home__sticker--headphones {
-    width: 4.85rem;
-    top: 29%;
-    right: 3%;
-    left: auto;
-    transform: rotate(300deg);
-    animation-delay: 1s;
+    width: clamp(2.75rem, 10.5vmin, 4.5rem);
+    top: 28%;
   }
 }
 
-/* iPhone 15 Pro Max / similar large phones — nudge middle music sticker up */
-@media (min-width: 428px) and (max-width: 440px) and (min-height: 860px) and (orientation: portrait) {
+/* Very short (SE / compact + chrome) */
+@media (max-width: 767px) and (max-height: 680px) {
+  .home__top {
+    margin-top: 0.45rem;
+    gap: 0.45rem;
+    padding: 0 0.9rem;
+  }
+
+  .home__headline {
+    font-size: 1.22rem;
+  }
+
+  .home__cta .cta-btn {
+    min-width: 10.75rem;
+    max-width: 12.25rem;
+    min-height: 2.45rem;
+    font-size: 0.75rem;
+  }
+
+  .home__stage {
+    margin-top: 0.2rem;
+  }
+
+  .home__artists-wrap {
+    width: min(110%, 26rem);
+    max-height: 46svh;
+    margin-bottom: -0.75rem;
+  }
+
+  .home__artists {
+    max-height: 46svh;
+  }
+
+  .home__sticker--cassette {
+    width: clamp(2.35rem, 9vmin, 3.75rem);
+    left: 6%;
+  }
+
+  .home__sticker--music-a {
+    width: clamp(2.1rem, 8vmin, 3.4rem);
+    top: 30%;
+    left: 4%;
+  }
+
   .home__sticker--music-b {
-    top: 5%;
+    width: clamp(1.85rem, 7vmin, 3rem);
+    top: 10%;
+    left: 38%;
+  }
+
+  .home__sticker--music-2 {
+    width: clamp(2.5rem, 9.5vmin, 4rem);
+    right: 6%;
+  }
+
+  .home__sticker--headphones {
+    width: clamp(2.5rem, 9.5vmin, 4rem);
+    top: 26%;
+    right: 3%;
   }
 }
 
@@ -605,42 +730,49 @@
   }
 }
 
-/* ========== DESKTOP ========== */
+/* ========== DESKTOP + LAPTOP ==========
+   One 1920×1080 composition, scaled by --s so MacBook sizes match the desktop. */
 @media (min-width: 1024px) {
   .home {
     flex-direction: row;
     align-items: stretch;
-    justify-content: space-between;
-    padding: 0 4rem 0 4.5rem;
-    gap: 1rem;
+    justify-content: flex-start;
+    padding: 0;
+    gap: 0;
   }
 
   .home__top {
-    flex: 0 1 42%;
+    position: absolute;
+    z-index: 6;
+    left: calc(56px * var(--s));
+    top: calc(100dvh - 1080px * var(--s));
+    width: calc(512px * var(--s));
+    max-width: none;
+    height: calc(980.8px * var(--s));
+    margin: 0;
+    padding: calc(72px * var(--s)) 0 calc(48px * var(--s));
+    gap: calc(21.6px * var(--s));
     align-items: flex-start;
     text-align: left;
-    margin-top: 0;
-    padding: 4.5rem 0 3rem;
-    gap: 1.35rem;
-    max-width: 32rem;
     justify-content: center;
   }
 
   .home__lockup {
     display: flex;
     justify-content: flex-start;
+    gap: calc(8.8px * var(--s));
   }
 
   .home__ys-logo {
-    width: 9.5rem;
+    width: calc(152px * var(--s));
   }
 
   .home__x {
-    width: 1.15rem;
+    width: calc(18.4px * var(--s));
   }
 
   .home__pepsi-word {
-    width: 6.25rem;
+    width: calc(100px * var(--s));
   }
 
   .home__headline--mobile {
@@ -650,14 +782,14 @@
   .home__headline--web {
     display: flex;
     align-items: flex-start;
-    font-size: clamp(2.35rem, 3.2vw, 3.15rem);
-    gap: 0.2rem;
+    font-size: calc(50.4px * var(--s));
+    gap: calc(3.2px * var(--s));
   }
 
   .home__support {
     display: block;
-    max-width: 28rem;
-    font-size: 1rem;
+    max-width: calc(448px * var(--s));
+    font-size: calc(16px * var(--s));
     font-weight: 400;
     line-height: 1.45;
     text-align: left;
@@ -668,7 +800,7 @@
 
   .home__cta {
     justify-content: flex-start;
-    margin-top: 0.35rem;
+    margin-top: calc(5.6px * var(--s));
   }
 
   .home__cta-btn--mobile {
@@ -680,15 +812,32 @@
   }
 
   .home__cta .cta-btn {
-    min-width: 14.5rem;
-    max-width: 17rem;
-    min-height: 3.25rem;
+    min-width: calc(232px * var(--s));
+    max-width: calc(272px * var(--s));
+    min-height: calc(52px * var(--s));
+    font-size: calc(14.08px * var(--s));
+    gap: calc(8px * var(--s));
+    padding: calc(10.4px * var(--s)) calc(8.8px * var(--s)) calc(10.4px * var(--s)) calc(18.4px * var(--s));
+  }
+
+  .home__cta .cta-btn__icon {
+    width: calc(27.2px * var(--s));
+    height: calc(27.2px * var(--s));
+  }
+
+  .home__cta .cta-btn__icon svg {
+    width: calc(14px * var(--s));
+    height: calc(14px * var(--s));
   }
 
   .home__stage {
-    flex: 1 1 55%;
+    position: absolute;
+    left: calc(600px * var(--s) + var(--shift));
+    top: calc(100dvh - 1080px * var(--s));
+    width: calc(1256px * var(--s));
+    height: calc(980.8px * var(--s));
     min-height: 0;
-    margin-top: 0;
+    margin: 0;
     overflow: visible;
     align-items: flex-end;
     justify-content: center;
@@ -697,7 +846,7 @@
 
   /* Shift YS + stickers right so they sit on the circle center */
   .home__artists-wrap {
-    width: min(100%, 44rem);
+    width: 56.05%;
     margin-bottom: 0;
     transform: translateX(30%);
   }
@@ -707,23 +856,22 @@
     display: none;
   }
 
-  /* Monitor: icons closer to YS, nudged right with characters */
   .home__sticker--cassette {
-    width: 7.5rem;
+    width: calc(120px * var(--s));
     top: 12%;
     left: 22%;
     transform: rotate(-12deg);
   }
 
   .home__sticker--headphones {
-    width: 7.75rem;
+    width: calc(124px * var(--s));
     top: 8%;
     right: 2%;
     transform: rotate(-28deg);
   }
 
   .home__sticker--music-a {
-    width: 5.75rem;
+    width: calc(92px * var(--s));
     top: auto;
     bottom: 16%;
     left: 20%;
@@ -731,66 +879,12 @@
   }
 
   .home__sticker--music-2 {
-    width: 6rem;
+    width: calc(96px * var(--s));
     top: auto;
     bottom: 14%;
     right: -1%;
     left: auto;
     transform: rotate(10deg);
-  }
-}
-
-/* Laptop only — smaller YS; icons stay slightly out from shoulders */
-@media (min-width: 1024px) and (max-width: 1440px),
-  (min-width: 1024px) and (max-height: 900px) {
-  .home__top {
-    padding: 2.5rem 0 1.75rem;
-    gap: 1rem;
-  }
-
-  .home__ys-logo {
-    width: 7.5rem;
-  }
-
-  .home__headline--web {
-    font-size: clamp(1.85rem, 2.6vw, 2.45rem);
-  }
-
-  .home__support {
-    font-size: 0.88rem;
-  }
-
-  .home__artists-wrap {
-    width: min(92%, 30rem);
-    transform: translateX(32%);
-  }
-
-  .home__sticker--cassette {
-    width: 6rem;
-    top: 6%;
-    left: 14%;
-  }
-
-  .home__sticker--headphones {
-    width: 6rem;
-    top: 4%;
-    right: 0%;
-  }
-
-  .home__sticker--music-a {
-    width: 4.75rem;
-    bottom: 10%;
-    left: 12%;
-  }
-
-  .home__sticker--music-2 {
-    width: 4.75rem;
-    bottom: 8%;
-    right: -2%;
-  }
-
-  .home__sticker--music-b {
-    display: none;
   }
 }
 
@@ -802,10 +896,16 @@
   }
 
   .home__top {
+    position: relative;
+    left: auto;
+    top: auto;
     flex: none;
+    width: auto;
+    height: auto;
     align-items: center;
     text-align: center;
     margin-top: 2.5rem;
+    gap: 1.15rem;
     padding: 0 2.75rem;
     max-width: 40rem;
     margin-left: auto;
@@ -814,6 +914,19 @@
 
   .home__lockup {
     justify-content: center;
+    gap: 0.55rem;
+  }
+
+  .home__ys-logo {
+    width: 8.25rem;
+  }
+
+  .home__x {
+    width: 1.05rem;
+  }
+
+  .home__pepsi-word {
+    width: 5.5rem;
   }
 
   .home__headline--mobile {
@@ -824,14 +937,37 @@
     display: flex;
     align-items: center;
     font-size: clamp(2rem, 4vw, 2.6rem);
+    gap: 0.15rem;
   }
 
   .home__support {
     text-align: center;
+    max-width: 26rem;
+    font-size: 0.9rem;
   }
 
   .home__cta {
     justify-content: center;
+    margin-top: 0.25rem;
+  }
+
+  .home__cta .cta-btn {
+    min-width: 13rem;
+    max-width: 15rem;
+    min-height: 3.05rem;
+    font-size: 0.9rem;
+    gap: 0.5rem;
+    padding: 0.65rem 0.55rem 0.65rem 1.15rem;
+  }
+
+  .home__cta .cta-btn__icon {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  .home__cta .cta-btn__icon svg {
+    width: 14px;
+    height: 14px;
   }
 
   .home__cta-btn--mobile {
@@ -843,11 +979,17 @@
   }
 
   .home__stage {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
     flex: 1 1 auto;
   }
 
   .home__artists-wrap {
     width: min(96%, 44rem);
+    transform: none;
   }
 
   .home__sticker--cassette {

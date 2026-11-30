@@ -10,12 +10,21 @@
   position: relative;
   width: 100%;
   max-width: var(--phone-max);
-  min-height: 100dvh;
-  height: 100dvh;
+  /* svh = visible height with browser chrome; avoids clutch on real phones */
+  min-height: 100svh;
+  height: 100svh;
   overflow: hidden;
   background-color: var(--pepsi-navy);
   display: flex;
   flex-direction: column;
+}
+
+@supports (height: 100dvh) {
+  .phone-shell {
+    /* Grow into freed space when the address bar hides, never below svh */
+    min-height: 100svh;
+    height: 100dvh;
+  }
 }
 
 /* Centered radial background on every screen */
