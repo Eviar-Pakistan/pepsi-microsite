@@ -22,7 +22,8 @@ def _validate_name(value):
         raise serializers.ValidationError("Name cannot contain numbers.")
     if any(ord(c) < 32 for c in value) or not NAME_RE.fullmatch(value):
         raise serializers.ValidationError("Name can only use English letters (no spaces).")
-    return value
+    # Canonical form: first letter capital, rest lowercase (TrueFan derives other fields)
+    return value[:1].upper() + value[1:].lower()
 
 
 class CreateVideoSerializer(serializers.Serializer):

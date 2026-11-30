@@ -59,16 +59,26 @@ def truefan_post(path, body):
         return {}
 
 
+def format_truefan_name_fields(person_name):
+    """Build TrueFan template vars from a single given name."""
+    raw = (person_name or "").strip()
+    # Spoken name: first letter capital, rest lowercase (e.g. Ayesha)
+    title = (raw[:1].upper() + raw[1:].lower()) if raw else ""
+    upper = raw.upper()
+    return {
+        "Name": title,
+        "Yo_Name": f"YO {upper}!",
+        "Name_Text": upper,
+        "Name_Saath_Text": f"{upper} SATH",
+    }
+
+
 def create_video(order_id, person_name):
     body = {
         "vendor_id": int(settings.TRUEFAN_VENDOR_ID),
         "template_id": settings.TRUEFAN_TEMPLATE_ID,
         "order_id": order_id,
-        "data": {
-            "Name": person_name,
-            "Name_Text": person_name,
-            "Yo_Name": person_name,
-        },
+        "data": format_truefan_name_fields(person_name),
     }
     delay = 1
     for attempt in range(4):

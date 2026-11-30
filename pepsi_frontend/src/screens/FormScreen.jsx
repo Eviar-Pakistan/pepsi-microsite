@@ -15,7 +15,10 @@ const NAME_MAX = 10
 const NAME_RE = /^[A-Za-z]+$/
 
 function sanitizeName(value) {
-  return value.replace(/[^A-Za-z]/g, '').slice(0, NAME_MAX)
+  const letters = value.replace(/[^A-Za-z]/g, '').slice(0, NAME_MAX)
+  if (!letters) return ''
+  // Display: First letter capital, rest lowercase
+  return letters.charAt(0).toUpperCase() + letters.slice(1).toLowerCase()
 }
 
 function sanitizeEmail(value) {
@@ -32,7 +35,7 @@ function sanitizePackCode(value) {
 const INITIAL = {
   name: '',
   email: '',
-  phone: '+92',
+  phone: '',
   packCode: '',
   privacyConsent: false,
   marketingOptIn: false,
@@ -79,11 +82,11 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
     }
 
     if (name === 'phone') {
-      let next = value.replace(/[^\d+]/g, '')
-      if (!next.startsWith('+92')) {
-        next = `+92${next.replace(/^\+?92?/, '').replace(/\D/g, '')}`
-      }
-      const digits = next.slice(3).replace(/\D/g, '').slice(0, 10)
+      let raw = value.replace(/\D/g, '')
+      if (raw.startsWith('92')) raw = raw.slice(2)
+      // Keep +923 locked; user fills the remaining 9 digits
+      const rest = raw.startsWith('3') ? raw.slice(1) : raw
+      const digits = `3${rest}`.slice(0, 10)
       setValues((prev) => ({ ...prev, phone: `+92${digits}` }))
       return
     }
@@ -102,12 +105,15 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
     nameTrimmed.length <= NAME_MAX &&
     NAME_RE.test(nameTrimmed)
 
-  const phoneDigits = values.phone.replace(/\D/g, '').slice(2)
+  // Digits after locked "+923" prefix (9 required)
+  const phoneRest = values.phone.startsWith('+923')
+    ? values.phone.slice(4).replace(/\D/g, '')
+    : ''
   const isPhoneValid = PHONE_RE.test(values.phone.trim())
   const phoneTipMessage = !isPhoneValid
-    ? phoneDigits.length < 10
-      ? `Needs 10 digits after +92 (${phoneDigits.length}/10).`
-      : 'Enter a valid Pakistani mobile, e.g. +923001234567.'
+    ? phoneRest.length < 9
+      ? `Needs 9 digits after +923 (${phoneRest.length}/9).`
+      : 'Enter a valid Pakistani mobile, e.g. +92 3XX XXXXXXX.'
     : null
 
   const pack = values.packCode.trim()
@@ -164,19 +170,17 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
       return
     }
     if (!PHONE_RE.test(values.phone.trim())) {
-      setError('Enter a valid Pakistani mobile number, e.g. +923001234567.')
+      setError('Enter a valid Pakistani mobile number, e.g. +92 3XX XXXXXXX.')
       return
     }
     if (!PACK_RE.test(values.packCode.trim())) {
       setError('Enter a valid 5-character pack code.')
       return
     }
-    if (!values.privacyConsent) {
-      setError('Please accept the Privacy Notice and Terms & Conditions.')
-      return
-    }
-    if (!values.ageConfirmed) {
-      setError('Please confirm you are over 18 and agree to the Terms & Conditions.')
+    if (!values.privacyConsent || !values.ageConfirmed) {
+      setError(
+        'Please confirm you are over 18 and agree to the Terms & Conditions and Privacy Notice.',
+      )
       return
     }
 
@@ -225,7 +229,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
 
           <div className="form-fields">
             <label className="form-field">
-              <span className="form-field__label">NAME:</span>
+              <span className="form-field__label">FIRST NAME:</span>
               <input
                 className="form-field__input"
                 type="text"
@@ -269,10 +273,15 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                   name="phone"
                   value={values.phone}
                   onChange={handleChange}
+                  onFocus={() => {
+                    setValues((prev) =>
+                      prev.phone ? prev : { ...prev, phone: '+923' },
+                    )
+                  }}
                   onBlur={() => markTouched('phone')}
                   autoComplete="tel"
                   inputMode="tel"
-                  placeholder="+923001234567"
+                  placeholder="+92 3XX XXXXXXX"
                   required
                   disabled={isSubmitting}
                 />
@@ -341,22 +350,29 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
             <label className="form-consent">
               <input
                 type="checkbox"
-                name="privacyConsent"
-                checked={values.privacyConsent}
-                onChange={handleChange}
+                name="legalConsent"
+                checked={values.privacyConsent && values.ageConfirmed}
+                onChange={(e) => {
+                  const checked = e.target.checked
+                  setValues((prev) => ({
+                    ...prev,
+                    privacyConsent: checked,
+                    ageConfirmed: checked,
+                  }))
+                }}
                 required
                 disabled={isSubmitting}
               />
               <span>
-                I have read the{' '}
+                I confirm that I am over 18 years old, have read and agree to the{' '}
                 <button type="button" className="form-consent__link" onClick={onOpenTerms}>
-                  Ts &amp; Cs
-                </button>{' '}
-                and consent to the use of my personal data as per the{' '}
+                  Terms &amp; Conditions
+                </button>
+                , and consent to the use of my personal data as per the{' '}
                 <button type="button" className="form-consent__link" onClick={onOpenPrivacy}>
                   Privacy Notice
                 </button>
-                . I have the option to opt-out anytime.
+                . I have the option to opt out anytime.
                 <span className="form-consent__required"> *</span>
               </span>
             </label>
@@ -372,25 +388,6 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
               <span>
                 I consent to receiving product information and promotional offers from PepsiCo,
                 electronically, including SMS and WhatsApp.
-              </span>
-            </label>
-
-            <label className="form-consent">
-              <input
-                type="checkbox"
-                name="ageConfirmed"
-                checked={values.ageConfirmed}
-                onChange={handleChange}
-                required
-                disabled={isSubmitting}
-              />
-              <span>
-                I confirm that I am over 18 and agree to the{' '}
-                <button type="button" className="form-consent__link" onClick={onOpenTerms}>
-                  Terms and Conditions
-                </button>{' '}
-                of the activity.
-                <span className="form-consent__required"> *</span>
               </span>
             </label>
           </div>
