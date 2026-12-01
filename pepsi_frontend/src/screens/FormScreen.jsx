@@ -26,10 +26,10 @@ function sanitizeEmail(value) {
 }
 
 const PACK_MAX = 5
-const PACK_RE = /^[A-Za-z0-9]{5}$/
+const PACK_RE = /^\d{5}$/
 
 function sanitizePackCode(value) {
-  return value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, PACK_MAX)
+  return value.replace(/\D/g, '').slice(0, PACK_MAX)
 }
 
 const INITIAL = {
@@ -120,8 +120,8 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
   const isPackValid = PACK_RE.test(pack)
   const packTipMessage = !isPackValid
     ? !pack
-      ? 'Enter a 5-character pack code.'
-      : `Pack code needs 5 characters (${pack.length}/5).`
+      ? 'Enter a 5-digit pack code.'
+      : `Pack code needs 5 digits (${pack.length}/5).`
     : null
 
   /* Show ! only after blur, if still invalid */
@@ -174,7 +174,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
       return
     }
     if (!PACK_RE.test(values.packCode.trim())) {
-      setError('Enter a valid 5-character pack code.')
+      setError('Enter a valid 5-digit pack code.')
       return
     }
     if (!values.privacyConsent || !values.ageConfirmed) {
@@ -317,10 +317,11 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                   onChange={handleChange}
                   onBlur={() => markTouched('packCode')}
                   maxLength={5}
-                  inputMode="text"
-                  autoCapitalize="characters"
-                  placeholder="XXXXX"
-                  title="5-character pack code"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  placeholder="00000"
+                  title="5-digit pack code"
                   required
                   disabled={isSubmitting}
                 />
