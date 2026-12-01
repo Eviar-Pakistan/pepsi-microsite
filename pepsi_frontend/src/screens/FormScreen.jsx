@@ -320,7 +320,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                   inputMode="numeric"
                   pattern="[0-9]*"
                   autoComplete="off"
-                  placeholder="00000"
+                  placeholder="XXXXX"
                   title="5-digit pack code"
                   required
                   disabled={isSubmitting}
