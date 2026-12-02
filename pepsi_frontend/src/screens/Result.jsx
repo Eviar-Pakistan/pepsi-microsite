@@ -1,8 +1,9 @@
+import CtaButton from '../components/CtaButton'
 import { getDownloadUrl } from '../api/videos'
 import MobileLayerFx from '../components/MobileLayerFx'
 import './Result.css'
 
-export default function Result({ orderId, videoUrl }) {
+export default function Result({ orderId, videoUrl, onAgain }) {
   const downloadHref = orderId ? getDownloadUrl(orderId) : videoUrl
 
   return (
@@ -37,6 +38,9 @@ export default function Result({ orderId, videoUrl }) {
             </svg>
           </span>
         </a>
+        <CtaButton type="button" onClick={onAgain}>
+          MAKE ANOTHER
+        </CtaButton>
       </div>
     </section>
   )
