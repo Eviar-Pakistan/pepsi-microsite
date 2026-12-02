@@ -185,12 +185,6 @@ export default function App() {
     setScreen('form')
   }
 
-  const handleAgain = () => {
-    clearActiveJob()
-    setFlowError('')
-    setScreen('form')
-  }
-
   return (
     <div className="app-root">
       <div
@@ -249,7 +243,7 @@ export default function App() {
             />
           )}
           {screen === 'result' && (
-            <Result orderId={orderId} videoUrl={videoUrl} onAgain={handleAgain} />
+            <Result orderId={orderId} videoUrl={videoUrl} />
           )}
           {screen === 'how-it-works' && <HowItWorks />}
         </main>

@@ -9,65 +9,6 @@
   position: relative;
 }
 
-/* Mobile only — circles 2 pulses over shell Background.png */
-.result__mobile-fx {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.result__mobile-fx-circles {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  width: min(165%, 42rem);
-  height: auto;
-  max-width: none;
-  transform: translate(-50%, -50%);
-  transform-origin: center center;
-  object-fit: contain;
-  animation: result-circles-pulse 3.4s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-@keyframes result-circles-pulse {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.92;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.08);
-    opacity: 1;
-  }
-}
-
-/* Tablet + laptop — web circle 1 (same as form) */
-.result__web-fx {
-  display: none;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.result__web-fx-circles {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(120vh, 95vw);
-  height: auto;
-  max-width: none;
-  transform: translate(-50%, -50%);
-  transform-origin: center center;
-  object-fit: contain;
-  animation: result-circles-pulse 3.4s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
 .result__copy {
   position: relative;
   z-index: 1;
@@ -130,29 +71,21 @@
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
   justify-content: center;
   align-items: center;
-  gap: 0.75rem;
   width: 100%;
   max-width: 36rem;
   padding: 0 0.5rem;
 }
 
-.result__actions .cta-btn,
 a.result__download {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 14.5rem;
-}
-
-a.result__download {
   text-decoration: none;
 }
 
 @media (max-width: 420px) {
-  .result__actions .cta-btn,
   a.result__download {
     min-width: 9.5rem;
     max-width: 11.5rem;
@@ -163,10 +96,6 @@ a.result__download {
 
 /* ========== TABLET (iPad Mini) ========== */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .result__mobile-fx {
-    display: none;
-  }
-
   .result {
     justify-content: space-evenly;
     min-height: 100%;
@@ -193,11 +122,9 @@ a.result__download {
   }
 
   .result__actions {
-    gap: 1rem;
     max-width: 34rem;
   }
 
-  .result__actions .cta-btn,
   a.result__download {
     min-width: 12.75rem;
     max-width: 15rem;
@@ -227,7 +154,7 @@ a.result__download {
   }
 }
 
-/* Laptop — keep download / make another buttons visible */
+/* Laptop — keep download button visible */
 @media (min-width: 1024px) and (max-width: 1600px),
   (min-width: 1024px) and (max-height: 960px) {
   .result {
@@ -256,11 +183,9 @@ a.result__download {
   }
 
   .result__actions {
-    gap: 0.75rem;
     padding-bottom: 0.15rem;
   }
 
-  .result__actions .cta-btn,
   a.result__download {
     min-width: 11.5rem;
     max-width: 13.5rem;
@@ -289,7 +214,6 @@ a.result__download {
     max-height: min(54dvh, 24rem);
   }
 
-  .result__actions .cta-btn,
   a.result__download {
     min-width: 10.5rem;
     max-width: 12.5rem;
@@ -334,13 +258,11 @@ a.result__download {
   }
 
   .result__actions {
-    gap: 1.35rem;
     max-width: 44rem;
     flex-shrink: 0;
     padding-bottom: 0.5rem;
   }
 
-  .result__actions .cta-btn,
   a.result__download {
     min-width: 16rem;
     max-width: 19.5rem;
@@ -349,35 +271,8 @@ a.result__download {
     padding: 0.8rem 0.7rem 0.8rem 1.4rem;
   }
 
-  .result__actions .cta-btn__icon {
+  a.result__download .cta-btn__icon {
     width: 2rem;
     height: 2rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .result__mobile-fx {
-    display: none;
-  }
-
-  .result__web-fx {
-    display: block;
-  }
-
-  .result__web-fx-circles {
-    width: max(100vw, 100vh);
-  }
-}
-
-@media (min-width: 1024px) {
-  .result__web-fx-circles {
-    width: max(105vw, 105vh);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .result__mobile-fx-circles,
-  .result__web-fx-circles {
-    animation: none !important;
   }
 }
