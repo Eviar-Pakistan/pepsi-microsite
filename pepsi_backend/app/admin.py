@@ -38,9 +38,9 @@ class UserAdmin(admin.ModelAdmin):
 
 @admin.register(VideoJob)
 class VideoJobAdmin(admin.ModelAdmin):
-    list_display = ("order_id", "status", "created_at")
+    list_display = ("order_id", "status", "email_sent", "created_at")
     search_fields = ("order_id",)
-    list_filter = ("status",)
+    list_filter = ("status", "email_sent")
     readonly_fields = (
         "user",
         "order_id",
@@ -51,6 +51,9 @@ class VideoJobAdmin(admin.ModelAdmin):
         "video_url",
         "rejection_reason",
         "error_message",
+        "email_sent",
+        "email_sent_at",
+        "email_error",
         "created_at",
         "updated_at",
     )

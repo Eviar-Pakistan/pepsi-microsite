@@ -57,7 +57,7 @@ class CreateVideoSerializer(serializers.Serializer):
         value = value.strip().replace(" ", "")
         if not PHONE_RE.fullmatch(value):
             raise serializers.ValidationError(
-                "Enter a valid Pakistani mobile number, e.g. +923001234567."
+                "Enter a valid Pakistani mobile number, e.g. +923XXXXXXXXX."
             )
         return value
 

@@ -39,6 +39,9 @@ class VideoJob(models.Model):
     video_url = models.CharField(max_length=2048, blank=True, default="")
     rejection_reason = models.CharField(max_length=64, blank=True, default="")
     error_message = models.CharField(max_length=300, blank=True, default="")
+    email_sent = models.BooleanField(default=False, db_index=True)
+    email_sent_at = models.DateTimeField(null=True, blank=True)
+    email_error = models.CharField(max_length=300, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

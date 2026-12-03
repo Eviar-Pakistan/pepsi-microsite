@@ -84,9 +84,8 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
     if (name === 'phone') {
       let raw = value.replace(/\D/g, '')
       if (raw.startsWith('92')) raw = raw.slice(2)
-      // Keep +923 locked; user fills the remaining 9 digits
-      const rest = raw.startsWith('3') ? raw.slice(1) : raw
-      const digits = `3${rest}`.slice(0, 10)
+      // Keep +92 locked; user fills the remaining 10 digits
+      const digits = raw.slice(0, 10)
       setValues((prev) => ({ ...prev, phone: `+92${digits}` }))
       return
     }
@@ -105,15 +104,15 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
     nameTrimmed.length <= NAME_MAX &&
     NAME_RE.test(nameTrimmed)
 
-  // Digits after locked "+923" prefix (9 required)
-  const phoneRest = values.phone.startsWith('+923')
-    ? values.phone.slice(4).replace(/\D/g, '')
+  // Digits after locked "+92" prefix (10 required)
+  const phoneRest = values.phone.startsWith('+92')
+    ? values.phone.slice(3).replace(/\D/g, '')
     : ''
   const isPhoneValid = PHONE_RE.test(values.phone.trim())
   const phoneTipMessage = !isPhoneValid
-    ? phoneRest.length < 9
-      ? `Needs 9 digits after +923 (${phoneRest.length}/9).`
-      : 'Enter a valid Pakistani mobile, e.g. +92 3XX XXXXXXX.'
+    ? phoneRest.length < 10
+      ? `Needs 10 digits after +92 (${phoneRest.length}/10).`
+      : 'Enter a valid Pakistani mobile, e.g. +92 3XXXXXXXXX.'
     : null
 
   const pack = values.packCode.trim()
@@ -170,7 +169,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
       return
     }
     if (!PHONE_RE.test(values.phone.trim())) {
-      setError('Enter a valid Pakistani mobile number, e.g. +92 3XX XXXXXXX.')
+      setError('Enter a valid Pakistani mobile number, e.g. +92 3XXXXXXXXX.')
       return
     }
     if (!PACK_RE.test(values.packCode.trim())) {
@@ -275,13 +274,13 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                   onChange={handleChange}
                   onFocus={() => {
                     setValues((prev) =>
-                      prev.phone ? prev : { ...prev, phone: '+923' },
+                      prev.phone ? prev : { ...prev, phone: '+92' },
                     )
                   }}
                   onBlur={() => markTouched('phone')}
                   autoComplete="tel"
                   inputMode="tel"
-                  placeholder="+92 3XX XXXXXXX"
+                  placeholder="+92 3XXXXXXXXX"
                   required
                   disabled={isSubmitting}
                 />

@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from .models import User, VideoJob
 from .serializers import CreateVideoSerializer
 from .exceptions import AppError
+from .mailer import queue_video_ready_email
 from .truefan import create_video, poll_status, stream_video
 
 
@@ -159,6 +160,8 @@ class VideoStatusView(APIView):
     def get(self, request, order_id):
         job = get_job(order_id)
         if job.status in TERMINAL:
+            if job.status == "success" and not job.email_sent:
+                queue_video_ready_email(job)
             return Response({"status": "success", "data": public_job(job)})
 
         try:
@@ -185,6 +188,8 @@ class VideoStatusView(APIView):
                     job.video_id = str(video_id)[:64]
                 job.rejection_reason = ""
                 job.save(update_fields=["status", "video_url", "video_id", "rejection_reason", "updated_at"])
+                if not job.email_sent:
+                    queue_video_ready_email(job)
         elif status == "rejected":
             job.status = "rejected"
             job.rejection_reason = reason

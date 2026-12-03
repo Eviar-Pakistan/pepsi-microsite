@@ -107,8 +107,29 @@ TRUEFAN_TEMPLATE_ID = os.environ.get("TRUEFAN_TEMPLATE_ID", "").strip()
 TRUEFAN_VIDEO_HOSTS = [h.lower() for h in env_list("TRUEFAN_VIDEO_HOSTS")]
 TRUEFAN_TIMEOUT = (5, 10)
 MAX_VIDEO_BYTES = 100 * 1024 * 1024
+# Soft cap for SMTP attachments (Gmail/Outlook often reject ~25MB).
+MAX_EMAIL_VIDEO_BYTES = env_int("MAX_EMAIL_VIDEO_BYTES", 25 * 1024 * 1024)
 # Max form submissions allowed per phone number (User rows). Change via env.
 MAX_ENTRIES_PER_PHONE = env_int("MAX_ENTRIES_PER_PHONE", 3)
+
+# Namecheap Private Email SMTP (yourvideo@rapmynamepepsi.com)
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend"
+).strip()
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "mail.privateemail.com").strip()
+EMAIL_PORT = env_int("EMAIL_PORT", 465)
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "").strip()
+EMAIL_USE_SSL = env_bool("EMAIL_USE_SSL", EMAIL_PORT == 465)
+EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", EMAIL_PORT == 587)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL", "Pepsi x Young Stunners <yourvideo@rapmynamepepsi.com>"
+).strip()
+# Large MP4 attaches (~18MB+) need a long SMTP write window.
+EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 300)
+MAIL_IMAGE_PATH = os.environ.get("MAIL_IMAGE_PATH", "").strip() or str(
+    BASE_DIR / "app" / "assets" / "mail_image.jpeg"
+)
 
 CACHES = {
     "default": {
