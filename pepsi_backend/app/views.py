@@ -13,6 +13,7 @@ from .models import User, VideoJob
 from .serializers import CreateVideoSerializer
 from .exceptions import AppError
 from .mailer import queue_video_ready_email
+from .pack_codes import attach_pack_code_user, claim_pack_code, release_pack_code
 from .truefan import create_video, poll_status, stream_video
 
 
@@ -103,6 +104,7 @@ class CreateVideoView(APIView):
 
         data = ser.validated_data
         phone = data["phone"]
+        pack_code = data["packCode"]
         limit = settings.MAX_ENTRIES_PER_PHONE
         if limit >= 0 and User.objects.filter(phone=phone).count() >= limit:
             raise AppError(
@@ -114,8 +116,14 @@ class CreateVideoView(APIView):
         order_id = f"pepsi-{uuid.uuid4()}"
         name = data["name"]
 
-        # Call TrueFan first. If this fails, nothing is saved.
-        payload = create_video(order_id, name)
+        # Redeem pack code before TrueFan (indexed unique lookup + atomic claim).
+        claim_pack_code(pack_code, order_id=order_id)
+
+        try:
+            payload = create_video(order_id, name)
+        except Exception:
+            release_pack_code(pack_code)
+            raise
 
         video_id = (
             (payload.get("data") or {}).get("video_id")
@@ -128,12 +136,13 @@ class CreateVideoView(APIView):
                 name=name,
                 email=data["email"],
                 phone=data["phone"],
-                pack_code=data.get("packCode") or "",
+                pack_code=pack_code,
                 privacy_consent=True,
                 marketing_opt_in=bool(data.get("marketingOptIn")),
                 age_confirmed=True,
                 consent_at=timezone.now(),
             )
+            attach_pack_code_user(pack_code, user)
             job = VideoJob.objects.create(
                 user=user,
                 order_id=order_id,
@@ -148,6 +157,7 @@ class CreateVideoView(APIView):
                 "status": "success",
                 "orderId": job.order_id,
                 "jobStatus": job.status,
+                "message": "Pack code accepted.",
             },
             status=201,
         )

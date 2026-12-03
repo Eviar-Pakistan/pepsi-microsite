@@ -1,6 +1,31 @@
 from django.db import models
 
 
+class PackCode(models.Model):
+    """Pre-issued 5-digit pack codes. UNIQUE index on code for fast lookup."""
+
+    code = models.CharField(max_length=5, unique=True, db_index=True)
+    is_used = models.BooleanField(default=False, db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    used_by = models.ForeignKey(
+        "User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="redeemed_pack_codes",
+    )
+    order_id = models.CharField(max_length=42, blank=True, default="", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["code", "is_used"], name="packcode_code_used_idx"),
+        ]
+
+    def __str__(self):
+        return self.code
+
+
 class User(models.Model):
     # Single given name for TrueFan / form (max 10, no spaces)
     name = models.CharField(max_length=10)

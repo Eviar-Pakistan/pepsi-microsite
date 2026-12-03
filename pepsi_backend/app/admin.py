@@ -1,6 +1,17 @@
 from django.contrib import admin
 
-from .models import User, VideoJob
+from .models import PackCode, User, VideoJob
+
+
+@admin.register(PackCode)
+class PackCodeAdmin(admin.ModelAdmin):
+    list_display = ("code", "is_used", "used_at", "order_id", "used_by", "created_at")
+    list_filter = ("is_used",)
+    search_fields = ("code", "order_id")
+    readonly_fields = ("code", "is_used", "used_at", "used_by", "order_id", "created_at")
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(User)
