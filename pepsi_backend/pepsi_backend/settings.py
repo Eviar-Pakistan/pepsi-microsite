@@ -130,6 +130,9 @@ EMAIL_TIMEOUT = env_int("EMAIL_TIMEOUT", 300)
 MAIL_IMAGE_PATH = os.environ.get("MAIL_IMAGE_PATH", "").strip() or str(
     BASE_DIR / "app" / "assets" / "mail_image.jpeg"
 )
+TERMS_URL = os.environ.get(
+    "TERMS_URL", "https://rapmynamepepsi.com/#terms"
+).strip()
 
 CACHES = {
     "default": {

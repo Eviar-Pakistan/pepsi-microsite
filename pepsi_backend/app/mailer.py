@@ -97,11 +97,16 @@ def send_video_ready_email(job) -> bool:
             settings.EMAIL_TIMEOUT,
         )
 
+        terms_url = getattr(
+            settings, "TERMS_URL", "https://rapmynamepepsi.com/#terms"
+        )
         text_body = (
             f"Hi {user.name},\n\n"
             "Your Pepsi x Young Stunners drop is ready.\n"
             "Your personalized video is attached.\n\n"
-            "Enjoy the drop.\n"
+            "Enjoy the drop.\n\n"
+            "*This is an automated email. Please do not reply to this message*\n"
+            f"T&Cs apply: {terms_url}\n"
         )
         html_body = (
             f"<p>Hi {user.name},</p>"
@@ -110,6 +115,8 @@ def send_video_ready_email(job) -> bool:
             'style="max-width:100%;height:auto;display:block;"/></p>'
             "<p>Your personalized video is attached.</p>"
             "<p>Enjoy the drop.</p>"
+            "<p><em>*This is an automated email. Please do not reply to this message*</em></p>"
+            f'<p><a href="{terms_url}">T&amp;Cs</a> apply</p>'
         )
 
         msg = EmailMultiAlternatives(

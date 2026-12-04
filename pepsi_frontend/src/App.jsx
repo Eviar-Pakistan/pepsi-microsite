@@ -87,6 +87,21 @@ export default function App() {
   const navLocked = screen === 'loading'
   const initialOrderId = initialJob?.orderId ?? null
 
+  // Open legal modals from email / deep links (#terms, #privacy)
+  useEffect(() => {
+    const openFromHash = () => {
+      const hash = (window.location.hash || '').toLowerCase()
+      if (hash === '#terms' || hash === '#tcs') {
+        setLegalModal('terms')
+      } else if (hash === '#privacy') {
+        setLegalModal('privacy')
+      }
+    }
+    openFromHash()
+    window.addEventListener('hashchange', openFromHash)
+    return () => window.removeEventListener('hashchange', openFromHash)
+  }, [])
+
   // Resume in-progress (or finished) job after refresh / return
   useEffect(() => {
     if (!initialOrderId) return undefined
