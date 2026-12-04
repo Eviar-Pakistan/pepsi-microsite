@@ -1,7 +1,6 @@
 import logging
 import re
 import threading
-from email.mime.image import MIMEImage
 from pathlib import Path
 
 import requests
@@ -86,7 +85,7 @@ def send_video_ready_email(job) -> bool:
         return False
 
     try:
-        _image_name, image_bytes, image_mime = _load_mail_image()
+        image_name, image_bytes, image_mime = _load_mail_image()
         video_bytes = _download_video_bytes(job.video_url)
         filename = video_attachment_name(user.name)
         logger.info(
@@ -103,7 +102,7 @@ def send_video_ready_email(job) -> bool:
         text_body = (
             f"Hi {user.name},\n\n"
             "Your Pepsi x Young Stunners drop is ready.\n"
-            "Your personalized video is attached.\n\n"
+            "Your personalized video and image are attached.\n\n"
             "Enjoy the drop.\n\n"
             "*This is an automated email. Please do not reply to this message*\n"
             f"T&Cs apply: {terms_url}\n"
@@ -111,9 +110,7 @@ def send_video_ready_email(job) -> bool:
         html_body = (
             f"<p>Hi {user.name},</p>"
             "<p>Your Pepsi x Young Stunners drop is ready.</p>"
-            '<p><img src="cid:mail_image" alt="Pepsi x Young Stunners" '
-            'style="max-width:100%;height:auto;display:block;"/></p>'
-            "<p>Your personalized video is attached.</p>"
+            "<p>Your personalized video and image are attached.</p>"
             "<p>Enjoy the drop.</p>"
             "<p><em>*This is an automated email. Please do not reply to this message*</em></p>"
             f'<p><a href="{terms_url}">T&amp;Cs</a> apply</p>'
@@ -126,15 +123,7 @@ def send_video_ready_email(job) -> bool:
             to=[to_email],
         )
         msg.attach_alternative(html_body, "text/html")
-
-        subtype = (image_mime.split("/")[-1] or "jpeg").lower()
-        if subtype == "jpg":
-            subtype = "jpeg"
-        image = MIMEImage(image_bytes, _subtype=subtype)
-        image.add_header("Content-ID", "<mail_image>")
-        image.add_header("Content-Disposition", "inline", filename="mail_image.jpeg")
-        msg.attach(image)
-
+        msg.attach(image_name, image_bytes, image_mime)
         msg.attach(filename, video_bytes, "video/mp4")
         msg.send(fail_silently=False)
 
