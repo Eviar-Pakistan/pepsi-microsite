@@ -134,6 +134,13 @@ TERMS_URL = os.environ.get(
     "TERMS_URL", "https://rapmynamepepsi.com/#terms"
 ).strip()
 
+# Daily pack-code Excel report recipients (comma-separated). Separate from video emails.
+REPORT_EMAIL_RECIPIENTS = env_list("REPORT_EMAIL_RECIPIENTS")
+REPORT_FROM_EMAIL = os.environ.get(
+    "REPORT_FROM_EMAIL",
+    "Pepsi Pack Code Report <yourvideo@rapmynamepepsi.com>",
+).strip()
+
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
