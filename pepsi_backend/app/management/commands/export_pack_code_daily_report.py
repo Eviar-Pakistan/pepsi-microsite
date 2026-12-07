@@ -1,4 +1,3 @@
-from datetime import datetime, timedelta
 from pathlib import Path
 
 from django.conf import settings
@@ -22,6 +21,12 @@ else:
 
 def _parse_emails(raw: str) -> list[str]:
     return [x.strip() for x in (raw or "").split(",") if x.strip()]
+
+
+def _format_local_dt(dt):
+    if not dt:
+        return ""
+    return timezone.localtime(dt).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def _write_daily_summary_sheet(wb, daily_rows):
@@ -70,18 +75,10 @@ def _write_daily_summary_sheet(wb, daily_rows):
     }
 
 
-def _write_users_today_sheet(wb, day):
-    """Detail sheet for users who redeemed a pack code on `day` (local date)."""
-    tz = timezone.get_current_timezone()
-    start = timezone.make_aware(datetime.combine(day, datetime.min.time()), tz)
-    end = start + timedelta(days=1)
-
+def _write_users_detail_sheet(wb):
+    """All users who redeemed a pack code (all dates), with user created date."""
     rows = (
-        PackCode.objects.filter(
-            is_used=True,
-            used_at__gte=start,
-            used_at__lt=end,
-        )
+        PackCode.objects.filter(is_used=True, used_at__isnull=False)
         .select_related("used_by")
         .order_by("used_at")
     )
@@ -91,8 +88,9 @@ def _write_users_today_sheet(wb, day):
         j.order_id: j for j in VideoJob.objects.filter(order_id__in=order_ids)
     }
 
-    ws = wb.create_sheet("Users today")
+    ws = wb.create_sheet("Users")
     headers = [
+        "Date",
         "User ID",
         "Name",
         "Email",
@@ -108,8 +106,10 @@ def _write_users_today_sheet(wb, day):
     for pc in rows:
         user = pc.used_by
         job = jobs_by_order.get(pc.order_id) if pc.order_id else None
+        created = _format_local_dt(user.created_at if user else None)
         ws.append(
             [
+                created,
                 user.id if user else "",
                 user.name if user else "",
                 user.email if user else "",
@@ -121,12 +121,13 @@ def _write_users_today_sheet(wb, day):
         count += 1
 
     for col, width in {
-        "A": 10,
-        "B": 16,
-        "C": 32,
-        "D": 16,
-        "E": 12,
-        "F": 50,
+        "A": 20,
+        "B": 10,
+        "C": 16,
+        "D": 32,
+        "E": 16,
+        "F": 12,
+        "G": 50,
     }.items():
         ws.column_dimensions[col].width = width
 
@@ -136,7 +137,7 @@ def _write_users_today_sheet(wb, day):
 class Command(BaseCommand):
     help = (
         "Export pack-code usage Excel with two sheets: "
-        "daily totals + today's user details. "
+        "daily totals + all user details (with created date). "
         "Optionally email the file (separate from user video emails)."
     )
 
@@ -145,11 +146,6 @@ class Command(BaseCommand):
             "--output",
             default="",
             help="Output .xlsx path (default: pepsi_backend/reports/pack_codes_daily_<timestamp>.xlsx)",
-        )
-        parser.add_argument(
-            "--date",
-            default="",
-            help="Local date YYYY-MM-DD for the Users today sheet (default: today Asia/Karachi).",
         )
         parser.add_argument(
             "--emails",
@@ -168,14 +164,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         if Workbook is None:
             raise CommandError(f"openpyxl is required: {_OPENPYXL_ERR}")
-
-        if options["date"]:
-            try:
-                detail_day = datetime.strptime(options["date"].strip(), "%Y-%m-%d").date()
-            except ValueError as exc:
-                raise CommandError("Use --date YYYY-MM-DD") from exc
-        else:
-            detail_day = timezone.localtime().date()
 
         daily_rows = (
             PackCode.objects.filter(is_used=True, used_at__isnull=False)
@@ -198,14 +186,15 @@ class Command(BaseCommand):
 
         wb = Workbook()
         summary = _write_daily_summary_sheet(wb, daily_rows)
-        users_today = _write_users_today_sheet(wb, detail_day)
+        user_rows = _write_users_detail_sheet(wb)
         wb.save(out_path)
 
+        report_date = timezone.localtime().strftime("%Y-%m-%d")
         self.stdout.write(
             self.style.SUCCESS(
                 f"Wrote {out_path} "
                 f"(days={summary['day_count']}, total_used={summary['running_total']}, "
-                f"users_today={users_today}, detail_date={detail_day})"
+                f"users={user_rows})"
             )
         )
         self.stdout.write(str(out_path.resolve()))
@@ -230,15 +219,14 @@ class Command(BaseCommand):
                 "EMAIL_HOST_USER / EMAIL_HOST_PASSWORD not configured for report email"
             )
 
-        report_date = detail_day.isoformat()
         subject = f"Pack codes daily report — {report_date}"
         body = (
             "Attached is the daily pack-code report "
-            "(sheet 1: daily totals, sheet 2: users for the day).\n\n"
-            f"Detail date: {report_date}\n"
+            "(sheet 1: daily totals, sheet 2: all users with pack codes).\n\n"
+            f"Report date: {report_date}\n"
             f"Generated at: {summary['generated_at']}\n"
             f"Total pack codes used (all time): {summary['running_total']}\n"
-            f"Users on detail date: {users_today}\n"
+            f"User rows (all dates): {user_rows}\n"
             f"Pool size: {summary['pool_total']} | Still unused: {summary['unused']}\n"
         )
         from_email = getattr(settings, "REPORT_FROM_EMAIL", None) or settings.DEFAULT_FROM_EMAIL
