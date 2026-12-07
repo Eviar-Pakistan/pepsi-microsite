@@ -102,7 +102,7 @@ def send_video_ready_email(job) -> bool:
         text_body = (
             f"Hi {user.name},\n\n"
             "Your Pepsi x Young Stunners drop is ready.\n"
-            "Your personalized video and image are attached.\n\n"
+            "Your personalized video is attached.\n\n"
             "Enjoy the drop.\n\n"
             "*This is an automated email. Please do not reply to this message*\n"
             f"T&Cs apply: {terms_url}\n"
@@ -110,7 +110,7 @@ def send_video_ready_email(job) -> bool:
         html_body = (
             f"<p>Hi {user.name},</p>"
             "<p>Your Pepsi x Young Stunners drop is ready.</p>"
-            "<p>Your personalized video and image are attached.</p>"
+            "<p>Your personalized video is attached.</p>"
             "<p>Enjoy the drop.</p>"
             "<p><em>*This is an automated email. Please do not reply to this message*</em></p>"
             f'<p><a href="{terms_url}">T&amp;Cs</a> apply</p>'
