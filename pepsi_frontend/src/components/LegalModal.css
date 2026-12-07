@@ -5,6 +5,9 @@
   display: grid;
   place-items: center;
   padding: 1rem;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
 }
 
 .legal-modal__backdrop {
@@ -20,6 +23,7 @@
   position: relative;
   z-index: 1;
   width: min(100%, 36rem);
+  max-width: 100%;
   max-height: min(82dvh, 40rem);
   display: flex;
   flex-direction: column;
@@ -62,11 +66,15 @@
 
 .legal-modal__body {
   padding: 1rem 1.05rem 1.35rem;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
   color: rgba(255, 255, 255, 0.92);
+  min-width: 0;
 }
 
 .legal-modal__body::-webkit-scrollbar {

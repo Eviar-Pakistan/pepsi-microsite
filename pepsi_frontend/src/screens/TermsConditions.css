@@ -5,6 +5,9 @@
   max-width: 40rem;
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
 }
 
 .terms__title {
@@ -42,6 +45,10 @@
   color: rgba(255, 255, 255, 0.92);
 }
 
+.terms__list li {
+  overflow-wrap: anywhere;
+}
+
 .terms__list li + li {
   margin-top: 0.4rem;
 }
@@ -54,6 +61,7 @@
 .terms__list--alpha {
   margin-top: 0.5rem;
   margin-bottom: 0;
+  padding-left: 1rem;
 }
 
 .terms a {
@@ -61,6 +69,8 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .terms--modal {
@@ -68,4 +78,32 @@
   padding: 0;
   max-width: none;
   margin: 0;
+}
+
+@media (max-width: 767px) {
+  .terms {
+    padding: 0 0 1.5rem;
+  }
+
+  .terms__lead,
+  .terms p,
+  .terms__list {
+    font-size: 0.76rem;
+    line-height: 1.5;
+  }
+
+  .terms__heading {
+    font-size: 0.8rem;
+    letter-spacing: 0.03em;
+    margin-top: 1rem;
+  }
+
+  .terms__list {
+    padding-left: 1rem;
+  }
+
+  .terms__list--roman,
+  .terms__list--alpha {
+    padding-left: 0.85rem;
+  }
 }

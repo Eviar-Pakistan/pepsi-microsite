@@ -38,9 +38,9 @@
   position: absolute;
   left: 50%;
   top: 48%;
-  width: min(165%, 42rem);
+  width: min(100vw, 42rem);
   height: auto;
-  max-width: none;
+  max-width: 100%;
   transform: translate(-50%, -50%) scale(0.92);
   transform-origin: center center;
   object-fit: contain;

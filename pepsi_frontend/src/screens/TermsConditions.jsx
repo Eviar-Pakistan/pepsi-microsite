@@ -140,7 +140,7 @@ export default function TermsConditions({ modal = true } = {}) {
           shall be handled by us in accordance with these Terms &amp; Conditions and the PepsiCo
           privacy policy available at{' '}
           <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
-            {PRIVACY_URL}
+            PepsiCo privacy policy
           </a>
         </li>
       </ol>

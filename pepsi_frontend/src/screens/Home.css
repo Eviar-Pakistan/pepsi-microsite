@@ -63,6 +63,12 @@
   white-space: nowrap;
 }
 
+@media (max-width: 380px) {
+  .home__headline span {
+    white-space: normal;
+  }
+}
+
 .home__headline--web {
   display: none;
 }
@@ -116,14 +122,15 @@
 .home__artists-wrap {
   position: relative;
   z-index: 5;
-  width: min(116%, 32rem);
-  max-width: none;
+  width: 100%;
+  max-width: 32rem;
   max-height: 62svh;
   margin-bottom: 0.2rem;
   display: flex;
   justify-content: center;
   pointer-events: none;
 }
+
 
 .home__artists {
   position: relative;
@@ -202,7 +209,7 @@
 }
 
 .home__lens-shine--rl {
-  left: 49.8%;
+  left: 48.8%;
   top: 15.5%;
   width: 4.6%;
   height: 8.2%;
@@ -211,7 +218,7 @@
 }
 
 .home__lens-shine--rr {
-  left: 54.1%;
+  left: 52.1%;
   top: 12.8%;
   width: 5.4%;
   height: 6.5%;
@@ -846,9 +853,27 @@
 
   /* Shift YS + stickers right so they sit on the circle center */
   .home__artists-wrap {
-    width: 56.05%;
+    width: 86.05%;
     margin-bottom: 0;
-    transform: translateX(30%);
+    transform: translateX(15%);
+  }
+
+  @media (min-width: 1024px) {
+    /* ... existing desktop rules ... */
+  
+    .home__lens-shine--ll {
+      left: 35%;   /* tune in DevTools */
+      top: 9%;
+      width: 5.2%;
+      height: 5.4%;
+    }
+  
+    .home__lens-shine--lr {
+      left: 40%;   /* tune in DevTools */
+      top: 12%;
+      width: 4%;
+      height: 5.4%;
+    }
   }
 
   /* 4 icons only on laptop+ (hide extra music duplicate) */
