@@ -5,9 +5,9 @@ from rest_framework import serializers
 NAME_RE = re.compile(r"^[A-Za-z]+$")
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 PHONE_RE = re.compile(r"^\+92[0-9]{10}$")
-PACK_RE = re.compile(r"^\d{5}$")
+PACK_RE = re.compile(r"^\d{1,10}$")
 NAME_MAX = 10
-PACK_MAX = 5
+PACK_MAX = 10
 
 
 def _validate_name(value):
@@ -66,7 +66,7 @@ class CreateVideoSerializer(serializers.Serializer):
         if not value:
             raise serializers.ValidationError("Please enter your pack code.")
         if not PACK_RE.fullmatch(value):
-            raise serializers.ValidationError("Enter a valid 5-digit pack code.")
+            raise serializers.ValidationError("Enter a valid pack code.")
         return value
 
     def validate_privacyConsent(self, value):

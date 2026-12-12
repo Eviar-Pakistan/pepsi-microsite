@@ -1,4 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import {
+  requiredFormProgress,
+  trackFormAbandon,
+  trackFormStart,
+  trackFormSubmit,
+} from '../analytics'
 import CtaButton from '../components/CtaButton'
 import cassetteWeb from '../assets/images/home/web/cassette.png'
 import headphoneWeb from '../assets/images/home/web/headphone.png'
@@ -25,8 +31,8 @@ function sanitizeEmail(value) {
   return value.replace(/[^A-Za-z0-9.@_%+-]/g, '').slice(0, 254)
 }
 
-const PACK_MAX = 5
-const PACK_RE = /^\d{5}$/
+const PACK_MAX = 10
+const PACK_RE = /^\d{1,10}$/
 
 function sanitizePackCode(value) {
   return value.replace(/\D/g, '').slice(0, PACK_MAX)
@@ -62,7 +68,43 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [openTip, setOpenTip] = useState(null)
-  const [touched, setTouched] = useState({ phone: false, packCode: false })
+  const [touched, setTouched] = useState({ phone: false })
+
+  const valuesRef = useRef(values)
+  const didSubmitRef = useRef(false)
+  const isSubmittingRef = useRef(false)
+  const abandonSentRef = useRef(false)
+  const lastFieldRef = useRef('')
+  valuesRef.current = values
+
+  const noteField = (field) => {
+    if (field && field !== 'marketingOptIn') {
+      lastFieldRef.current = field === 'legalConsent' ? 'consent' : field
+    }
+  }
+
+  const sendAbandonIfNeeded = () => {
+    if (didSubmitRef.current || isSubmittingRef.current || abandonSentRef.current) {
+      return
+    }
+    const { fields_filled } = requiredFormProgress(valuesRef.current)
+    const lastField = lastFieldRef.current || 'unknown'
+    // React Strict Mode remounts before any input — not a real abandon
+    if (fields_filled === 0 && lastField === 'unknown') return
+
+    abandonSentRef.current = true
+    trackFormAbandon(valuesRef.current, lastFieldRef.current)
+  }
+
+  useEffect(() => {
+    trackFormStart()
+    const onPageHide = () => sendAbandonIfNeeded()
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      window.removeEventListener('pagehide', onPageHide)
+      sendAbandonIfNeeded()
+    }
+  }, [])
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -117,15 +159,9 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
 
   const pack = values.packCode.trim()
   const isPackValid = PACK_RE.test(pack)
-  const packTipMessage = !isPackValid
-    ? !pack
-      ? 'Enter a 5-digit pack code.'
-      : `Pack code needs 5 digits (${pack.length}/5).`
-    : null
 
   /* Show ! only after blur, if still invalid */
   const showPhoneTip = touched.phone && Boolean(phoneTipMessage)
-  const showPackTip = touched.packCode && Boolean(packTipMessage)
 
   const markTouched = (field) => {
     setTouched((prev) => ({ ...prev, [field]: true }))
@@ -173,7 +209,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
       return
     }
     if (!PACK_RE.test(values.packCode.trim())) {
-      setError('Enter a valid 5-digit pack code.')
+      setError('Please enter your pack code.')
       return
     }
     if (!values.privacyConsent || !values.ageConfirmed) {
@@ -185,12 +221,17 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
 
     setError('')
     setIsSubmitting(true)
+    isSubmittingRef.current = true
     try {
       await onSubmit({
         ...values,
         name: nameTrimmed,
       })
+      didSubmitRef.current = true
+      isSubmittingRef.current = false
+      trackFormSubmit(values.marketingOptIn)
     } catch (err) {
+      isSubmittingRef.current = false
       setError(err.message || 'Something went wrong. Please try again.')
       setIsSubmitting(false)
     }
@@ -235,6 +276,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                 name="name"
                 value={values.name}
                 onChange={handleChange}
+                onFocus={() => noteField('name')}
                 autoComplete="given-name"
                 maxLength={NAME_MAX}
                 pattern="[A-Za-z]+"
@@ -253,6 +295,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                 name="email"
                 value={values.email}
                 onChange={handleChange}
+                onFocus={() => noteField('email')}
                 autoComplete="email"
                 maxLength={254}
                 inputMode="email"
@@ -273,6 +316,7 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                   value={values.phone}
                   onChange={handleChange}
                   onFocus={() => {
+                    noteField('phone')
                     setValues((prev) =>
                       prev.phone ? prev : { ...prev, phone: '+92' },
                     )
@@ -309,39 +353,19 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
               <span className="form-field__label">ENTER PACK CODE:</span>
               <div className="form-field__control">
                 <input
-                  className={`form-field__input${showPackTip ? ' form-field__input--with-tip' : ''}`}
+                  className="form-field__input"
                   type="text"
                   name="packCode"
                   value={values.packCode}
                   onChange={handleChange}
-                  onBlur={() => markTouched('packCode')}
-                  maxLength={5}
+                  onFocus={() => noteField('packCode')}
+                  maxLength={PACK_MAX}
                   inputMode="numeric"
                   pattern="[0-9]*"
                   autoComplete="off"
-                  placeholder="XXXXX"
-                  title="5-digit pack code"
                   required
                   disabled={isSubmitting}
                 />
-                {showPackTip ? (
-                  <button
-                    type="button"
-                    className={`form-field__tip-btn${openTip === 'pack' ? ' is-open' : ''}`}
-                    aria-label="Pack code help"
-                    aria-expanded={openTip === 'pack'}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      toggleTip('pack')
-                    }}
-                  >
-                    !
-                    <span className="form-field__tip" role="tooltip">
-                      {packTipMessage}
-                    </span>
-                  </button>
-                ) : null}
               </div>
             </label>
           </div>
@@ -352,7 +376,9 @@ export default function FormScreen({ onSubmit, onOpenTerms, onOpenPrivacy }) {
                 type="checkbox"
                 name="legalConsent"
                 checked={values.privacyConsent && values.ageConfirmed}
+                onFocus={() => noteField('legalConsent')}
                 onChange={(e) => {
+                  noteField('legalConsent')
                   const checked = e.target.checked
                   setValues((prev) => ({
                     ...prev,
